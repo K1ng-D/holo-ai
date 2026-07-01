@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 import {
   FiShield,
   FiActivity,
@@ -72,33 +72,35 @@ export default function DashboardPage() {
   // Loading / checking state
   if (loading || authorized === null || checking) {
     return (
-      <div className="flex min-h-screen bg-transparent text-white">
+      <div className="flex min-h-screen bg-[#f6f8fb] text-slate-900">
         <Sidebar />
-        <div className="flex-1 p-8 md:p-10">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-cyan-200">
-              <FiLock />
-              <span className="text-sm">Authorization</span>
+
+        <main className="flex-1 p-6 md:p-10">
+          <div className="max-w-5xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-600 shadow-sm">
+              <FiLock className="text-blue-600" />
+              <span>Authorization</span>
             </div>
 
-            <h1 className="mt-4 text-3xl md:text-4xl font-bold tracking-tight">
-              Checking <span className="text-cyan-300">access</span>
+            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl">
+              Checking access
             </h1>
 
-            <p className="mt-2 text-sm md:text-base text-white/60">
-              Verifying your role and permissions…
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-500 md:text-base">
+              Verifying your role and permissions before opening the admin
+              dashboard.
             </p>
 
             <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/5"
+                  className="h-28 rounded-2xl border border-slate-200 bg-white shadow-sm"
                 />
               ))}
             </div>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -106,58 +108,68 @@ export default function DashboardPage() {
   if (!authorized) return null;
 
   return (
-    <div className="flex min-h-screen bg-black text-white">
+    <div className="flex min-h-screen bg-[#f6f8fb] text-slate-900">
       <Sidebar />
 
-      <div className="flex-1 p-8 md:p-10">
+      <main className="flex-1 p-6 md:p-10">
         {/* Header */}
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-white/5 px-3 py-1 text-cyan-200">
-              <FiShield />
-              <span className="text-sm">Admin Dashboard</span>
+        <section className="mb-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
+                <FiShield />
+                <span>Admin Dashboard</span>
+              </div>
+
+              <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl">
+                Security Command Center
+              </h1>
+
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 md:text-base">
+                {heroSubtitle}
+              </p>
             </div>
 
-            <h1 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight">
-              Security <span className="text-cyan-300">Command Center</span>
-            </h1>
+            <div className="grid grid-cols-2 gap-3 sm:min-w-[260px]">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                  Role
+                </p>
+                <p className="mt-1 text-lg font-semibold text-slate-950">
+                  Admin
+                </p>
+              </div>
 
-            <p className="mt-2 text-sm md:text-base text-white/60">
-              {heroSubtitle}
-            </p>
+              <div className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-blue-400">
+                  Mode
+                </p>
+                <p className="mt-1 text-lg font-semibold text-blue-700">Live</p>
+              </div>
+            </div>
           </div>
+        </section>
 
-          <div className="flex flex-wrap gap-2">
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
-              <p className="text-xs text-white/60">Role</p>
-              <p className="mt-1 text-lg font-semibold text-white">Admin</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
-              <p className="text-xs text-white/60">Mode</p>
-              <p className="mt-1 text-lg font-semibold text-cyan-200">Live</p>
-            </div>
-          </div>
-        </div>
+        {/* Content */}
+        <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+          {/* Quick Actions */}
+          <div className="xl:col-span-2 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-7">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-xl font-semibold text-slate-950">
+                  Quick Actions
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Jalankan workflow utama dari sini.
+                </p>
+              </div>
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="xl:col-span-2 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Quick Actions</h2>
-              <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1 text-xs text-cyan-200">
-                SHORTCUTS
+              <span className="w-fit rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-slate-500">
+                Shortcuts
               </span>
             </div>
 
-            <p className="mt-2 text-sm text-white/60">
-              Jalankan workflow utama dari sini.
-            </p>
-
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
               <ActionCard
                 title="Scan Console"
                 desc="Tambah target dan mulai scan langsung."
@@ -172,7 +184,7 @@ export default function DashboardPage() {
               />
               <ActionCard
                 title="Manage Targets"
-                desc="Kelola target (edit/hapus) dari console."
+                desc="Kelola target edit atau hapus dari console."
                 href="/dashboard/scan"
                 icon={<FiTarget />}
               />
@@ -183,26 +195,26 @@ export default function DashboardPage() {
                 icon={<FiShield />}
               />
             </div>
-          </motion.div>
+          </div>
 
           {/* System Overview */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">System Overview</h2>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-white/60">
-                STATUS
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-7">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold text-slate-950">
+                  System Overview
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Ringkasan status aplikasi.
+                </p>
+              </div>
+
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-slate-500">
+                Status
               </span>
             </div>
 
-            <p className="mt-2 text-sm text-white/60">
-              Ringkasan status aplikasi (placeholder).
-            </p>
-
-            <div className="mt-5 space-y-3">
+            <div className="mt-6 space-y-3">
               <OverviewRow
                 label="Realtime Firestore"
                 value="Connected"
@@ -223,22 +235,28 @@ export default function DashboardPage() {
               />
             </div>
 
-            <div className="mt-6 rounded-2xl border border-white/10 bg-[#070a14]/55 p-4">
-              <p className="text-sm font-semibold text-white">Tips</p>
-              <p className="mt-2 text-sm text-white/65 leading-relaxed">
+            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-sm font-semibold text-slate-950">Tips</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">
                 Untuk output tool lebih bersih, jalankan{" "}
-                <span className="text-white/80">whatweb --no-colour</span> dan{" "}
-                <span className="text-white/80">nuclei -no-color</span>.
+                <span className="font-medium text-slate-700">
+                  whatweb --no-colour
+                </span>{" "}
+                dan{" "}
+                <span className="font-medium text-slate-700">
+                  nuclei -no-color
+                </span>
+                .
               </p>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        </section>
 
         {/* Footer */}
-        <p className="mt-8 text-center text-xs text-white/35">
+        <p className="mt-8 text-center text-xs text-slate-400">
           © {new Date().getFullYear()} • Nexty Labs • Command Center
         </p>
-      </div>
+      </main>
     </div>
   );
 }
@@ -252,25 +270,25 @@ function ActionCard({
   title: string;
   desc: string;
   href: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
 }) {
   return (
     <Link
       href={href}
-      className="group rounded-2xl border border-white/10 bg-[#070a14]/55 p-5 transition hover:border-cyan-300/20 hover:bg-[#080c18]/70"
+      className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-base font-semibold text-white">{title}</p>
-          <p className="mt-1 text-sm text-white/60">{desc}</p>
+          <p className="text-base font-semibold text-slate-950">{title}</p>
+          <p className="mt-1 text-sm leading-relaxed text-slate-500">{desc}</p>
         </div>
 
-        <div className="grid h-11 w-11 place-items-center rounded-2xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200 transition group-hover:bg-cyan-300/15">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-600">
           {icon}
         </div>
       </div>
 
-      <div className="mt-4 inline-flex items-center gap-2 text-sm text-cyan-200">
+      <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-blue-600">
         Open <FiArrowRight className="transition group-hover:translate-x-0.5" />
       </div>
     </Link>
@@ -286,31 +304,34 @@ function OverviewRow({
   label: string;
   value: string;
   tone: "good" | "warn" | "bad" | "neutral";
-  icon: React.ReactNode;
+  icon: ReactNode;
 }) {
   const toneClass =
     tone === "good"
-      ? "border-emerald-300/20 bg-emerald-300/10 text-emerald-200"
+      ? "border-emerald-100 bg-emerald-50 text-emerald-700"
       : tone === "warn"
-        ? "border-yellow-300/20 bg-yellow-300/10 text-yellow-200"
+        ? "border-yellow-100 bg-yellow-50 text-yellow-700"
         : tone === "bad"
-          ? "border-red-300/20 bg-red-300/10 text-red-200"
-          : "border-white/10 bg-white/5 text-white/70";
+          ? "border-red-100 bg-red-50 text-red-700"
+          : "border-slate-200 bg-slate-50 text-slate-600";
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#070a14]/55 p-4">
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="grid h-10 w-10 place-items-center rounded-2xl border border-white/10 bg-white/5 text-white/70">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
           {icon}
         </div>
+
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-white">{label}</p>
-          <p className="truncate text-xs text-white/45">Service state</p>
+          <p className="truncate text-sm font-semibold text-slate-950">
+            {label}
+          </p>
+          <p className="truncate text-xs text-slate-400">Service state</p>
         </div>
       </div>
 
       <span
-        className={`shrink-0 rounded-full border px-2.5 py-1 text-xs ${toneClass}`}
+        className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium ${toneClass}`}
       >
         {value}
       </span>

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { motion } from "framer-motion";
 import {
   FiHome,
   FiShield,
@@ -28,7 +27,11 @@ export default function Sidebar() {
 
   const menuItems = useMemo(
     () => [
-      { name: "Dashboard", href: "/dashboard", icon: <FiHome size={18} /> },
+      {
+        name: "Dashboard",
+        href: "/dashboard",
+        icon: <FiHome size={18} />,
+      },
       {
         name: "Scan Console",
         href: "/dashboard/scan",
@@ -54,45 +57,49 @@ export default function Sidebar() {
   };
 
   return (
-    <motion.aside
-      animate={{ width: collapsed ? 88 : 280 }}
-      className="sticky top-0 h-screen shrink-0 border-r border-white/10 bg-white/5 backdrop-blur-xl"
-      style={{
-        boxShadow: "0 0 0 1px rgba(255,255,255,0.04) inset",
-      }}
+    <aside
+      className={[
+        "flex min-h-screen self-stretch shrink-0 flex-col border-r border-slate-200 bg-white text-slate-900 shadow-sm transition-all duration-200",
+        collapsed ? "w-[88px]" : "w-[280px]",
+      ].join(" ")}
     >
       {/* HEADER */}
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-4">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-4">
+        <div className="flex min-w-0 items-center gap-3">
           {/* Logo */}
-          <div className="grid h-10 w-10 place-items-center rounded-2xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-600">
             <FiShield />
           </div>
 
           {!collapsed && (
-            <div className="leading-tight">
-              <p className="text-sm font-semibold tracking-wide">NEXTY LABS</p>
-              <p className="text-xs text-white/50">Cyber Security Suite</p>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-semibold tracking-wide text-slate-950">
+                NEXTY LABS
+              </p>
+              <p className="truncate text-xs text-slate-400">
+                Cyber Security Suite
+              </p>
             </div>
           )}
         </div>
 
         <button
           onClick={() => setCollapsed((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
           aria-label="Toggle sidebar"
+          type="button"
         >
           {collapsed ? <FiMenu /> : <FiChevronLeft />}
         </button>
       </div>
 
       {/* MENU */}
-      <nav className="px-3 py-4">
-        <p
-          className={`mb-3 px-3 text-xs text-white/40 ${collapsed ? "hidden" : "block"}`}
-        >
-          NAVIGATION
-        </p>
+      <nav className="flex-1 px-3 py-4">
+        {!collapsed && (
+          <p className="mb-3 px-3 text-xs font-medium uppercase tracking-wide text-slate-400">
+            Navigation
+          </p>
+        )}
 
         <div className="space-y-2">
           {menuItems.map((item) => {
@@ -100,26 +107,24 @@ export default function Sidebar() {
 
             return (
               <Link key={item.name} href={item.href} className="block">
-                <motion.div
-                  whileHover={{ scale: 1.01 }}
+                <div
                   className={[
-                    "group relative flex items-center gap-3 rounded-2xl px-3 py-3 transition",
+                    "group relative flex items-center gap-3 rounded-2xl border px-3 py-3 transition",
                     active
-                      ? "border border-cyan-300/20 bg-cyan-300/10 text-cyan-100"
-                      : "border border-transparent text-white/70 hover:border-white/10 hover:bg-white/5 hover:text-white",
+                      ? "border-blue-100 bg-blue-50 text-blue-700"
+                      : "border-transparent text-slate-500 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900",
                   ].join(" ")}
                 >
-                  {/* Neon active bar */}
                   {active && (
-                    <span className="absolute left-0 top-1/2 h-7 w-1 -translate-y-1/2 rounded-full bg-gradient-to-b from-cyan-400 to-fuchsia-400" />
+                    <span className="absolute left-0 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-blue-600" />
                   )}
 
                   <div
                     className={[
-                      "grid h-10 w-10 place-items-center rounded-2xl transition",
+                      "grid h-10 w-10 shrink-0 place-items-center rounded-2xl border transition",
                       active
-                        ? "border border-cyan-300/20 bg-cyan-300/10 text-cyan-200"
-                        : "border border-white/10 bg-white/5 text-white/70 group-hover:text-white",
+                        ? "border-blue-100 bg-white text-blue-600"
+                        : "border-slate-200 bg-white text-slate-500 group-hover:text-slate-900",
                     ].join(" ")}
                   >
                     {item.icon}
@@ -127,15 +132,21 @@ export default function Sidebar() {
 
                   {!collapsed && (
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
+                      <p className="truncate text-sm font-semibold">
                         {item.name}
                       </p>
-                      <p className="truncate text-xs text-white/45">
-                        {active ? "Active" : "Open module"}
+
+                      <p
+                        className={[
+                          "truncate text-xs",
+                          active ? "text-blue-500" : "text-slate-400",
+                        ].join(" ")}
+                      >
+                        {active ? "Active page" : "Open module"}
                       </p>
                     </div>
                   )}
-                </motion.div>
+                </div>
               </Link>
             );
           })}
@@ -143,28 +154,34 @@ export default function Sidebar() {
       </nav>
 
       {/* FOOTER */}
-      <div className="mt-auto border-t border-white/10 p-4">
-        <button
-          onClick={handleLogout}
-          className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-red-300/20 bg-red-500/10 px-4 py-3 text-red-200 transition hover:bg-red-500/15"
-        >
-          <FiLogOut />
-          {!collapsed && <span className="text-sm font-semibold">Logout</span>}
-        </button>
-
+      <div className="border-t border-slate-200 p-4">
         {!collapsed && (
-          <div className="mt-3 rounded-2xl border border-white/10 bg-[#070a14]/55 p-3">
-            <p className="text-xs text-white/50">Status</p>
-            <p className="mt-1 text-sm text-white/80">
-              <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 align-middle" />{" "}
+          <div className="mb-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            <p className="text-xs font-medium text-slate-400">Status</p>
+
+            <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-slate-800">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
               Ready
             </p>
-            <p className="mt-1 text-[11px] text-white/45">
+
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
               Realtime monitoring enabled
             </p>
           </div>
         )}
+
+        <button
+          onClick={handleLogout}
+          className={[
+            "flex w-full items-center gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-red-600 transition hover:bg-red-100",
+            collapsed ? "justify-center" : "justify-start",
+          ].join(" ")}
+          type="button"
+        >
+          <FiLogOut className="shrink-0" />
+          {!collapsed && <span className="text-sm font-semibold">Logout</span>}
+        </button>
       </div>
-    </motion.aside>
+    </aside>
   );
 }

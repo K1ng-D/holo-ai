@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { db } from "@/lib/firebase";
 import {
   collection,
@@ -12,7 +13,6 @@ import {
   deleteDoc,
 } from "firebase/firestore";
 import Sidebar from "@/components/Sidebar";
-import { motion } from "framer-motion";
 import {
   FiShield,
   FiTarget,
@@ -88,7 +88,7 @@ export default function TargetsAndScanPage() {
     setStatus("active");
   };
 
-  const handleSubmitTarget = async (e: React.FormEvent) => {
+  const handleSubmitTarget = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!url.trim()) {
@@ -132,7 +132,6 @@ export default function TargetsAndScanPage() {
     setUrl(t.url ?? "");
     setDescription(t.description ?? "");
     setStatus((t.status as TargetStatus) ?? "active");
-    // biar UX enak
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -143,7 +142,6 @@ export default function TargetsAndScanPage() {
     try {
       await deleteDoc(doc(db, "targets", id));
 
-      // kalau target yang sedang dipilih / diedit dihapus, reset state terkait
       if (editingId === id) resetTargetForm();
       if (selectedTargetId === id) setSelectedTargetId("");
 
@@ -227,466 +225,489 @@ export default function TargetsAndScanPage() {
   };
 
   const badge = (text: string) => (
-    <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1 text-xs text-cyan-200">
+    <span className="rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
       {text}
     </span>
   );
 
   const statusBadge = (s: TargetStatus) =>
     s === "active" ? (
-      <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1 text-xs text-cyan-200">
+      <span className="rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
         ACTIVE
       </span>
     ) : (
-      <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-white/60">
+      <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-500">
         INACTIVE
       </span>
     );
 
   return (
-    <div className="flex min-h-screen bg-[#05070f] text-white">
+    <div className="flex min-h-screen bg-[#f6f8fb] text-slate-900">
       <Sidebar />
 
-      <div className="relative flex-1 overflow-hidden">
-        {/* glow blobs */}
-        <div className="pointer-events-none absolute -top-40 -left-40 h-[420px] w-[420px] rounded-full bg-cyan-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 -right-40 h-[520px] w-[520px] rounded-full bg-fuchsia-500/20 blur-3xl" />
-
-        {/* grid */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.25]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(34,211,238,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.08) 1px, transparent 1px)",
-            backgroundSize: "42px 42px",
-          }}
-        />
-
-        <div className="relative p-8 md:p-10">
-          {/* HEADER */}
-          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <main className="flex-1 p-6 md:p-10">
+        {/* HEADER */}
+        <section className="mb-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+          <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-white/5 px-3 py-1 text-cyan-200">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
                 <FiShield />
-                <span className="text-sm">Recon & Scan Console</span>
+                <span>Recon & Scan Console</span>
               </div>
 
-              <h1 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight">
-                Targets <span className="text-cyan-300">+</span> Scanner
+              <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl">
+                Targets + Scanner
               </h1>
-              <p className="mt-2 text-sm md:text-base text-white/60">
-                Kelola target dan jalankan vulnerability scan dalam satu
-                halaman.
+
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 md:text-base">
+                Kelola target dan jalankan vulnerability scan dalam satu halaman
+                yang lebih sederhana dan mudah digunakan.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                <p className="text-xs text-white/60">Total Targets</p>
-                <p className="mt-1 text-xl font-semibold">{targets.length}</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                <p className="text-xs text-white/60">Active</p>
-                <p className="mt-1 text-xl font-semibold">{activeCount}</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                <p className="text-xs text-white/60">Filtered</p>
-                <p className="mt-1 text-xl font-semibold">
-                  {filteredTargets.length}
-                </p>
-              </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:min-w-[420px]">
+              <StatCard label="Total Targets" value={targets.length} />
+              <StatCard label="Active" value={activeCount} tone="blue" />
+              <StatCard label="Filtered" value={filteredTargets.length} />
             </div>
           </div>
+        </section>
 
-          {/* GRID: left Targets, right Scan */}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
-            {/* LEFT: Targets (xl: 3/5) */}
-            <div className="xl:col-span-3 space-y-6">
-              {/* TARGET FORM */}
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl border border-white/10 bg-white/5 p-6 shadow-[0_0_0_1px_rgba(255,255,255,0.04)] backdrop-blur"
-              >
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div>
-                    <h2 className="text-xl font-semibold">
-                      {isEditing ? "Edit Target" : "Add Target"}
-                    </h2>
-                    <p className="mt-1 text-sm text-white/60">
-                      {isEditing
-                        ? "Perbarui target lalu simpan perubahan."
-                        : "Tambahkan target baru untuk dipindai."}
-                    </p>
-                  </div>
+        {/* GRID: left Targets, right Scan */}
+        <section className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+          {/* LEFT: Targets */}
+          <div className="space-y-6 xl:col-span-3">
+            {/* TARGET FORM */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-7">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <h2 className="text-xl font-semibold text-slate-950">
+                    {isEditing ? "Edit Target" : "Add Target"}
+                  </h2>
 
-                  <div className="flex gap-2">
-                    {isEditing && (
-                      <button
-                        type="button"
-                        onClick={resetTargetForm}
-                        className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-white/80 hover:bg-white/10"
-                      >
-                        <FiX />
-                        Batal
-                      </button>
-                    )}
-                    <div className="hidden md:flex items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-cyan-200">
-                      <FiTarget />
-                      <span className="text-sm">Targets</span>
-                    </div>
-                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                    {isEditing
+                      ? "Perbarui target lalu simpan perubahan."
+                      : "Tambahkan target baru untuk dipindai."}
+                  </p>
                 </div>
 
-                <form
-                  onSubmit={handleSubmitTarget}
-                  className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
-                >
-                  <div className="md:col-span-2">
-                    <label className="mb-1 block text-sm font-medium text-white/80">
-                      Target URL
-                    </label>
-                    <input
-                      value={url}
-                      onChange={(e) => setUrl(e.target.value)}
-                      placeholder="https://example.com"
-                      className="w-full rounded-xl border border-white/10 bg-[#070a14]/70 px-4 py-3 text-white placeholder:text-white/30 outline-none focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/10"
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="mb-1 block text-sm font-medium text-white/80">
-                      Description
-                    </label>
-                    <input
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Contoh: Checkout page / API gateway / Admin panel"
-                      className="w-full rounded-xl border border-white/10 bg-[#070a14]/70 px-4 py-3 text-white placeholder:text-white/30 outline-none focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/10"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-sm font-medium text-white/80">
-                      Status
-                    </label>
-                    <select
-                      value={status}
-                      onChange={(e) =>
-                        setStatus(e.target.value as TargetStatus)
-                      }
-                      className="w-full rounded-xl border border-white/10 bg-[#070a14]/70 px-4 py-3 text-white outline-none focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/10"
-                    >
-                      <option value="active">active</option>
-                      <option value="inactive">inactive</option>
-                    </select>
-                  </div>
-
-                  <div className="flex items-end">
+                <div className="flex gap-2">
+                  {isEditing && (
                     <button
-                      type="submit"
-                      disabled={submittingTarget}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500/90 to-fuchsia-500/80 px-5 py-3 font-semibold text-white shadow-lg shadow-cyan-500/10 hover:opacity-95 disabled:opacity-60"
+                      type="button"
+                      onClick={resetTargetForm}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
                     >
-                      {isEditing ? <FiSave /> : <FiPlus />}
-                      {submittingTarget
-                        ? "Menyimpan..."
-                        : isEditing
-                          ? "Simpan Perubahan"
-                          : "Add Target"}
+                      <FiX />
+                      Batal
                     </button>
-                  </div>
-                </form>
-              </motion.div>
+                  )}
 
-              {/* TARGET TOOLBAR */}
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div className="relative w-full md:max-w-md">
-                  <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
+                  <div className="hidden items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 md:flex">
+                    <FiTarget />
+                    <span>Targets</span>
+                  </div>
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleSubmitTarget}
+                className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
+              >
+                <div className="md:col-span-2">
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    Target URL
+                  </label>
                   <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Cari URL / deskripsi / status..."
-                    className="w-full rounded-2xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-white placeholder:text-white/30 outline-none focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/10"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder="https://example.com"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-50"
                   />
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="md:col-span-2">
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    Description
+                  </label>
+                  <input
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Contoh: Checkout page / API gateway / Admin panel"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-50"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    Status
+                  </label>
                   <select
-                    value={filterStatus}
-                    onChange={(e) => setFilterStatus(e.target.value as any)}
-                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80 outline-none hover:bg-white/10"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as TargetStatus)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-blue-300 focus:ring-4 focus:ring-blue-50"
                   >
-                    <option value="all">all</option>
                     <option value="active">active</option>
                     <option value="inactive">inactive</option>
                   </select>
+                </div>
 
+                <div className="flex items-end">
                   <button
-                    type="button"
-                    onClick={() => setSortMode("newest")}
-                    className={`rounded-xl border px-4 py-2 text-sm ${
-                      sortMode === "newest"
-                        ? "border-cyan-400/30 bg-cyan-400/10 text-cyan-200"
-                        : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10"
-                    }`}
+                    type="submit"
+                    disabled={submittingTarget}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Terbaru
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSortMode("az")}
-                    className={`rounded-xl border px-4 py-2 text-sm ${
-                      sortMode === "az"
-                        ? "border-cyan-400/30 bg-cyan-400/10 text-cyan-200"
-                        : "border-white/10 bg-white/5 text-white/70 hover:bg-white/10"
-                    }`}
-                  >
-                    A–Z
+                    {isEditing ? <FiSave /> : <FiPlus />}
+                    {submittingTarget
+                      ? "Menyimpan..."
+                      : isEditing
+                        ? "Simpan Perubahan"
+                        : "Add Target"}
                   </button>
                 </div>
+              </form>
+            </div>
+
+            {/* TARGET TOOLBAR */}
+            <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+              <div className="relative w-full md:max-w-md">
+                <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Cari URL / deskripsi / status..."
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-50"
+                />
               </div>
 
-              {/* TARGET LIST */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold">Target List</h2>
-                  <div className="text-xs text-white/50">
-                    {loadingTargets ? "Memuat..." : "Realtime Firestore"}
-                  </div>
-                </div>
+              <div className="flex flex-wrap gap-2">
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value as any)}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600 outline-none transition hover:bg-slate-50 focus:border-blue-300 focus:ring-4 focus:ring-blue-50"
+                >
+                  <option value="all">all</option>
+                  <option value="active">active</option>
+                  <option value="inactive">inactive</option>
+                </select>
 
-                <div className="mt-5">
-                  {loadingTargets && (
-                    <div className="space-y-3">
-                      {[1, 2, 3].map((i) => (
-                        <div
-                          key={i}
-                          className="h-24 animate-pulse rounded-2xl border border-white/10 bg-white/5"
-                        />
-                      ))}
-                    </div>
-                  )}
+                <button
+                  type="button"
+                  onClick={() => setSortMode("newest")}
+                  className={[
+                    "rounded-xl border px-4 py-2 text-sm font-medium transition",
+                    sortMode === "newest"
+                      ? "border-blue-100 bg-blue-50 text-blue-700"
+                      : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50",
+                  ].join(" ")}
+                >
+                  Terbaru
+                </button>
 
-                  {!loadingTargets && filteredTargets.length === 0 && (
-                    <div className="rounded-2xl border border-white/10 bg-[#070a14]/50 p-6 text-center">
-                      <p className="text-white/70">No targets found.</p>
-                      <p className="mt-1 text-sm text-white/50">
-                        Coba ubah filter atau tambah target baru.
-                      </p>
-                    </div>
-                  )}
-
-                  {!loadingTargets && filteredTargets.length > 0 && (
-                    <div className="grid grid-cols-1 gap-4">
-                      {filteredTargets.map((t) => (
-                        <motion.div
-                          key={t.id}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className={`group rounded-2xl border p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] transition ${
-                            selectedTargetId === t.id
-                              ? "border-cyan-300/25 bg-[#080c18]/75"
-                              : "border-white/10 bg-[#070a14]/60 hover:border-cyan-300/20 hover:bg-[#080c18]/70"
-                          }`}
-                        >
-                          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <p className="font-semibold tracking-tight text-white">
-                                  {t.url}
-                                </p>
-                                {statusBadge(
-                                  (t.status as TargetStatus) ?? "active",
-                                )}
-                                {selectedTargetId === t.id && (
-                                  <span className="rounded-full border border-fuchsia-400/30 bg-fuchsia-400/10 px-2.5 py-1 text-xs text-fuchsia-200">
-                                    selected
-                                  </span>
-                                )}
-                              </div>
-
-                              {t.description && (
-                                <p className="mt-2 text-sm text-white/70">
-                                  {t.description}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="flex shrink-0 flex-wrap gap-2 md:flex-col md:items-stretch">
-                              <button
-                                type="button"
-                                onClick={() => setSelectedTargetId(t.id)}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-200 hover:bg-cyan-300/15"
-                              >
-                                <FiTarget />
-                                Select
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => handleEditTarget(t)}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80 hover:bg-white/10"
-                              >
-                                <FiEdit2 />
-                                Edit
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteTarget(t.id)}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-300/20 bg-red-500/10 px-4 py-2 text-sm text-red-200 hover:bg-red-500/15"
-                              >
-                                <FiTrash2 />
-                                Hapus
-                              </button>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setSortMode("az")}
+                  className={[
+                    "rounded-xl border px-4 py-2 text-sm font-medium transition",
+                    sortMode === "az"
+                      ? "border-blue-100 bg-blue-50 text-blue-700"
+                      : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50",
+                  ].join(" ")}
+                >
+                  A–Z
+                </button>
               </div>
             </div>
 
-            {/* RIGHT: Scan (xl: 2/5) */}
-            <div className="xl:col-span-2 space-y-6">
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl border border-white/10 bg-white/5 p-6 shadow-[0_0_0_1px_rgba(255,255,255,0.04)] backdrop-blur"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-semibold">Scan Console</h2>
-                    <p className="mt-1 text-sm text-white/60">
-                      Jalankan scan untuk target terpilih.
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-cyan-200">
-                    <FiActivity />
-                    <span className="text-sm">API Live</span>
-                  </div>
-                </div>
-
-                {/* Selected target */}
-                <div className="mt-5 rounded-2xl border border-white/10 bg-[#070a14]/50 p-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {badge("TARGET")}
-                    <span className="text-sm text-white/70">
-                      {selectedTarget ? "Selected" : "None"}
-                    </span>
-                  </div>
-
-                  <p className="mt-2 break-words font-semibold text-white">
-                    {selectedTarget?.url ?? "— pilih target dari list —"}
-                  </p>
-
-                  {selectedTarget?.description && (
-                    <p className="mt-2 text-sm text-white/70">
-                      {selectedTarget.description}
-                    </p>
-                  )}
-                </div>
-
-                {/* Scan Type */}
-                <div className="mt-5">
-                  <label className="mb-2 block text-sm font-medium text-white/80">
-                    Scan Type
-                  </label>
-
-                  <select
-                    value={scanType}
-                    onChange={(e) => setScanType(e.target.value as any)}
-                    className="w-full rounded-xl border border-white/10 bg-[#070a14]/70 px-4 py-3 text-white outline-none focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/10"
-                  >
-                    <option value="fingerprint">
-                      Fingerprint Scan (WhatWeb)
-                    </option>
-                    <option value="full">Full Scan (WhatWeb + Nuclei)</option>
-                  </select>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {badge(
-                      scanType === "fingerprint"
-                        ? "WHATWEB"
-                        : "WHATWEB + NUCLEI",
-                    )}
-                    <span className="inline-flex items-center gap-2 text-xs text-white/55">
-                      <FiZap />
-                      Mode: {scanType === "fingerprint" ? "FAST" : "DEEP"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Run */}
-                <div className="mt-6">
-                  <button
-                    onClick={handleScan}
-                    disabled={scanLoading}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500/90 to-fuchsia-500/80 px-6 py-3 font-semibold text-white shadow-lg shadow-cyan-500/10 hover:opacity-95 disabled:opacity-60"
-                  >
-                    {scanLoading ? (
-                      <>
-                        <FiLoader className="animate-spin" />
-                        Scanning...
-                      </>
-                    ) : (
-                      <>
-                        <FiPlay />
-                        Start Scan
-                      </>
-                    )}
-                  </button>
-
-                  <p className="mt-3 text-xs text-white/50">
-                    Tip: Gunakan Fingerprint untuk cek cepat, Full untuk deteksi
-                    lebih luas.
+            {/* TARGET LIST */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-7">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-semibold text-slate-950">
+                    Target List
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Daftar target yang tersimpan di Firestore.
                   </p>
                 </div>
 
-                {/* Message console */}
-                {scanMessage && (
-                  <div className="mt-5 rounded-2xl border border-white/10 bg-[#070a14]/70 p-4">
-                    <p className="font-mono text-sm text-white/80">
-                      {scanMessage}
+                <div className="text-xs font-medium text-slate-400">
+                  {loadingTargets ? "Memuat..." : "Realtime"}
+                </div>
+              </div>
+
+              <div className="mt-5">
+                {loadingTargets && (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => (
+                      <div
+                        key={i}
+                        className="h-24 rounded-2xl border border-slate-200 bg-slate-50"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {!loadingTargets && filteredTargets.length === 0 && (
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center">
+                    <p className="font-medium text-slate-700">
+                      No targets found.
+                    </p>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Coba ubah filter atau tambah target baru.
                     </p>
                   </div>
                 )}
-              </motion.div>
 
-              {/* Optional helper panel */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-                <div className="flex items-center gap-2 text-cyan-200">
-                  <FiShield />
-                  <h3 className="font-semibold">Operational Notes</h3>
-                </div>
-                <ul className="mt-3 space-y-2 text-sm text-white/65">
-                  <li>
-                    • Pastikan target berstatus{" "}
-                    <span className="text-white/80">active</span> untuk
-                    diprioritaskan.
-                  </li>
-                  <li>
-                    • Hasil scan dapat kamu lihat di halaman Results (sesuai
-                    implementasi kamu).
-                  </li>
-                  <li>
-                    • Jika API menolak, cek logs / rule auth di endpoint{" "}
-                    <span className="text-white/80">/api/scan</span>.
-                  </li>
-                </ul>
+                {!loadingTargets && filteredTargets.length > 0 && (
+                  <div className="grid grid-cols-1 gap-4">
+                    {filteredTargets.map((t) => (
+                      <div
+                        key={t.id}
+                        className={[
+                          "rounded-2xl border p-5 shadow-sm transition",
+                          selectedTargetId === t.id
+                            ? "border-blue-200 bg-blue-50/60"
+                            : "border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50/30",
+                        ].join(" ")}
+                      >
+                        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="break-all font-semibold tracking-tight text-slate-950">
+                                {t.url}
+                              </p>
+
+                              {statusBadge(
+                                (t.status as TargetStatus) ?? "active",
+                              )}
+
+                              {selectedTargetId === t.id && (
+                                <span className="rounded-full border border-blue-100 bg-white px-2.5 py-1 text-xs font-medium text-blue-700">
+                                  SELECTED
+                                </span>
+                              )}
+                            </div>
+
+                            {t.description && (
+                              <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                                {t.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex shrink-0 flex-wrap gap-2 md:flex-col md:items-stretch">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedTargetId(t.id)}
+                              className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100"
+                            >
+                              <FiTarget />
+                              Select
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleEditTarget(t)}
+                              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                            >
+                              <FiEdit2 />
+                              Edit
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTarget(t.id)}
+                              className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+                            >
+                              <FiTrash2 />
+                              Hapus
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          <p className="mt-6 text-center text-xs text-white/35">
-            © {new Date().getFullYear()} • Recon & Scan Console
-          </p>
-        </div>
-      </div>
+          {/* RIGHT: Scan */}
+          <div className="space-y-6 xl:col-span-2">
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-7">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-semibold text-slate-950">
+                    Scan Console
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                    Jalankan scan untuk target terpilih.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700">
+                  <FiActivity />
+                  <span>API Live</span>
+                </div>
+              </div>
+
+              {/* Selected target */}
+              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {badge("TARGET")}
+                  <span className="text-sm text-slate-500">
+                    {selectedTarget ? "Selected" : "None"}
+                  </span>
+                </div>
+
+                <p className="mt-2 break-words font-semibold text-slate-950">
+                  {selectedTarget?.url ?? "— pilih target dari list —"}
+                </p>
+
+                {selectedTarget?.description && (
+                  <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                    {selectedTarget.description}
+                  </p>
+                )}
+              </div>
+
+              {/* Scan Type */}
+              <div className="mt-5">
+                <label className="mb-2 block text-sm font-medium text-slate-700">
+                  Scan Type
+                </label>
+
+                <select
+                  value={scanType}
+                  onChange={(e) => setScanType(e.target.value as any)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-blue-300 focus:ring-4 focus:ring-blue-50"
+                >
+                  <option value="fingerprint">
+                    Fingerprint Scan (WhatWeb)
+                  </option>
+                  <option value="full">Full Scan (WhatWeb + Nuclei)</option>
+                </select>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {badge(
+                    scanType === "fingerprint" ? "WHATWEB" : "WHATWEB + NUCLEI",
+                  )}
+
+                  <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <FiZap />
+                    Mode: {scanType === "fingerprint" ? "FAST" : "DEEP"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Run */}
+              <div className="mt-6">
+                <button
+                  onClick={handleScan}
+                  disabled={scanLoading}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {scanLoading ? (
+                    <>
+                      <FiLoader className="animate-spin" />
+                      Scanning...
+                    </>
+                  ) : (
+                    <>
+                      <FiPlay />
+                      Start Scan
+                    </>
+                  )}
+                </button>
+
+                <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                  Tip: Gunakan Fingerprint untuk cek cepat, Full untuk deteksi
+                  lebih luas.
+                </p>
+              </div>
+
+              {/* Message console */}
+              {scanMessage && (
+                <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="font-mono text-sm text-slate-700">
+                    {scanMessage}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Helper panel */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-7">
+              <div className="flex items-center gap-2 text-blue-700">
+                <FiShield />
+                <h3 className="font-semibold">Operational Notes</h3>
+              </div>
+
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-500">
+                <li>
+                  • Pastikan target berstatus{" "}
+                  <span className="font-medium text-slate-700">active</span>{" "}
+                  untuk diprioritaskan.
+                </li>
+                <li>
+                  • Hasil scan dapat kamu lihat di halaman Results sesuai
+                  implementasi kamu.
+                </li>
+                <li>
+                  • Jika API menolak, cek logs atau rule auth di endpoint{" "}
+                  <span className="font-medium text-slate-700">/api/scan</span>.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <p className="mt-8 text-center text-xs text-slate-400">
+          © {new Date().getFullYear()} • Recon & Scan Console
+        </p>
+      </main>
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  tone = "default",
+}: {
+  label: string;
+  value: number;
+  tone?: "default" | "blue";
+}) {
+  return (
+    <div
+      className={[
+        "rounded-2xl border px-4 py-3",
+        tone === "blue"
+          ? "border-blue-100 bg-blue-50"
+          : "border-slate-200 bg-slate-50",
+      ].join(" ")}
+    >
+      <p
+        className={[
+          "text-xs font-medium uppercase tracking-wide",
+          tone === "blue" ? "text-blue-400" : "text-slate-400",
+        ].join(" ")}
+      >
+        {label}
+      </p>
+
+      <p
+        className={[
+          "mt-1 text-xl font-semibold",
+          tone === "blue" ? "text-blue-700" : "text-slate-950",
+        ].join(" ")}
+      >
+        {value}
+      </p>
     </div>
   );
 }
