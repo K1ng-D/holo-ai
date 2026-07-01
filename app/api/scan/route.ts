@@ -79,11 +79,11 @@ function runCommand(
 }
 
 function runWhatWeb(url: string): Promise<string> {
-  return runCommand(WHATWEB_BIN, ["--no-colour", "-v", url], 120000);
+  return runCommand(WHATWEB_BIN, ["-v", url], 120000);
 }
 
 function runNuclei(url: string): Promise<string> {
-  return runCommand(NUCLEI_BIN, ["-u", url, "-no-color"], 300000);
+  return runCommand(NUCLEI_BIN, ["-u", url], 300000);
 }
 
 async function triggerAnalyze(scanId: string) {
