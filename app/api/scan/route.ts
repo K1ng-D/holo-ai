@@ -12,8 +12,21 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const WHATWEB_BIN = process.env.WHATWEB_BIN || "whatweb";
-const NUCLEI_BIN = process.env.NUCLEI_BIN || "nuclei";
+/**
+ * Command ini akan menjalankan tools langsung dari terminal VPS/local.
+ *
+ * Kalau di terminal kamu bisa:
+ * whatweb --version
+ * nuclei -version
+ *
+ * maka kode ini juga bisa jalan.
+ *
+ * Kalau PM2 tidak membaca command-nya, ganti menjadi path absolut:
+ * const WHATWEB_BIN = "/usr/bin/whatweb";
+ * const NUCLEI_BIN = "/usr/local/bin/nuclei";
+ */
+const WHATWEB_BIN = process.env.WHATWEB_BIN || "/usr/bin/whatweb";
+const NUCLEI_BIN = process.env.NUCLEI_BIN || "/root/go/bin/nuclei";
 
 function isValidUrl(url: string) {
   try {
@@ -86,24 +99,8 @@ function runNuclei(url: string): Promise<string> {
   return runCommand(NUCLEI_BIN, ["-u", url], 300000);
 }
 
-async function triggerAnalyze(scanId: string) {
-  const appBaseUrl =
-    process.env.APP_BASE_URL ||
-    `http://127.0.0.1:${process.env.PORT || "3000"}`;
-
-  try {
-    await fetch(`${appBaseUrl}/api/analyze`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scanId }),
-    });
-  } catch (error) {
-    console.error("ANALYZE TRIGGER ERROR:", error);
-  }
-}
-
 export async function POST(req: Request) {
-  let scanDocId: string | null = null;
+  let scanId: string | null = null;
 
   try {
     const { targetId, targetUrl, scanType } = await req.json();
@@ -141,7 +138,7 @@ export async function POST(req: Request) {
       updatedAt: serverTimestamp(),
     });
 
-    scanDocId = scanRef.id;
+    scanId = scanRef.id;
 
     const whatwebResult = await runWhatWeb(targetUrl);
 
@@ -165,7 +162,11 @@ export async function POST(req: Request) {
     });
 
     // 🔥 Trigger AI otomatis
-    await triggerAnalyze(scanRef.id);
+    await fetch("http://localhost:2026/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scanId: scanRef.id }),
+    });
 
     return NextResponse.json({
       success: true,
@@ -174,8 +175,8 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error("SCAN ERROR:", error);
 
-    if (scanDocId) {
-      await updateDoc(doc(db, "scans", scanDocId), {
+    if (scanId) {
+      await updateDoc(doc(db, "scans", scanId), {
         status: "failed",
         progress: 100,
         error: error?.message || "Unknown scan error",
@@ -184,7 +185,9 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(
-      { error: error?.message || "Gagal menjalankan scan." },
+      {
+        error: error?.message || "Gagal menjalankan scan.",
+      },
       { status: 500 },
     );
   }
